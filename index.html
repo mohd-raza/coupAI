@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>COUP // AI Arena Spectator</title>
+  <meta name="description" content="Watch four AI models play Coup in real-time with full card visibility, live strategy thinking, and synchronous turn-by-turn event feeds.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Background Glows -->
+  <div class="glow-bg glow-purple"></div>
+  <div class="glow-bg glow-blue"></div>
+
+  <div class="app-container">
+
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-logo">C</div>
+        <div class="brand-text">
+          <h1>COUP <span class="accent-glow">// AI ARENA</span></h1>
+          <p>Spectator Mode &mdash; Fully Synchronous</p>
+        </div>
+      </div>
+
+      <div class="control-panel">
+        <button id="btn-play-pause" class="btn btn-primary" title="Auto-play or pause">
+          <svg class="icon" viewBox="0 0 24 24"><path id="play-pause-path" d="M8 5v14l11-7z"/></svg>
+          <span id="play-pause-text">Autoplay</span>
+        </button>
+
+        <button id="btn-step" class="btn btn-secondary" title="Advance one full turn">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+          <span>Step</span>
+        </button>
+
+        <div class="speed-ctrl">
+          <label for="speed-slider">Speed: <span id="speed-val">2.0s</span></label>
+          <input type="range" id="speed-slider" min="500" max="5000" step="250" value="2000">
+        </div>
+
+        <div class="deck-stat">
+          <span class="stat-lbl">Deck</span>
+          <span id="deck-size" class="deck-badge">15</span>
+        </div>
+
+        <button id="btn-reset" class="btn btn-danger" title="Restart with new deal">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+          <span>Restart</span>
+        </button>
+
+        <button id="btn-settings" class="btn btn-secondary btn-icon-only" title="Azure OpenAI Config">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M19.43 12.98c.04-.32.07-.64.07-.98s-.03-.66-.07-.98l2.11-1.65c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.3-.61-.22l-2.49 1c-.52-.4-1.08-.73-1.69-.98l-.38-2.65C14.46 2.18 14.25 2 14 2h-4c-.25 0-.46.18-.49.42l-.38 2.65c-.61.25-1.17.59-1.69.98l-2.49-1c-.23-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64l2.11 1.65c-.04.32-.07.65-.07.98s.03.66.07.98l-2.11 1.65c-.19.15-.24.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1c.52.4 1.08.73 1.69.98l.38 2.65c.03.24.24.42.49.42h4c.25 0 .46-.18.49-.42l.38-2.65c.61-.25 1.17-.59 1.69-.98l2.49 1c.23.09.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.65zM12 15.5c-1.93 0-3.5-1.57-3.5-3.5s1.57-3.5 3.5-3.5 3.5 1.57 3.5 3.5-1.57 3.5-3.5 3.5z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="app-workspace">
+
+      <!-- 4 Player Columns -->
+      <section class="player-grid">
+
+        <div id="player-seat-1" class="player-col gpt-col" data-player-id="1">
+          <div class="col-header">
+            <div class="col-identity">
+              <span class="turn-dot"></span>
+              <h3 class="model-name">Player 1</h3>
+            </div>
+            <div class="col-meta">
+              <span class="model-badge">GPT-4o</span>
+              <span class="coin-badge">🪙 <strong class="coin-count">2</strong></span>
+            </div>
+          </div>
+          <div class="col-status"><span class="status-text">ACTIVE</span></div>
+          <div class="player-cards"><!-- JS injects cards here --></div>
+        </div>
+
+        <div id="player-seat-2" class="player-col claude-col" data-player-id="2">
+          <div class="col-header">
+            <div class="col-identity">
+              <span class="turn-dot"></span>
+              <h3 class="model-name">Player 2</h3>
+            </div>
+            <div class="col-meta">
+              <span class="model-badge">Claude 3.5</span>
+              <span class="coin-badge">🪙 <strong class="coin-count">2</strong></span>
+            </div>
+          </div>
+          <div class="col-status"><span class="status-text">ACTIVE</span></div>
+          <div class="player-cards"><!-- JS injects cards here --></div>
+        </div>
+
+        <div id="player-seat-3" class="player-col gemini-col" data-player-id="3">
+          <div class="col-header">
+            <div class="col-identity">
+              <span class="turn-dot"></span>
+              <h3 class="model-name">Player 3</h3>
+            </div>
+            <div class="col-meta">
+              <span class="model-badge">Gemini 1.5</span>
+              <span class="coin-badge">🪙 <strong class="coin-count">2</strong></span>
+            </div>
+          </div>
+          <div class="col-status"><span class="status-text">ACTIVE</span></div>
+          <div class="player-cards"><!-- JS injects cards here --></div>
+        </div>
+
+        <div id="player-seat-4" class="player-col llama-col" data-player-id="4">
+          <div class="col-header">
+            <div class="col-identity">
+              <span class="turn-dot"></span>
+              <h3 class="model-name">Player 4</h3>
+            </div>
+            <div class="col-meta">
+              <span class="model-badge">Llama 3</span>
+              <span class="coin-badge">🪙 <strong class="coin-count">2</strong></span>
+            </div>
+          </div>
+          <div class="col-status"><span class="status-text">ACTIVE</span></div>
+          <div class="player-cards"><!-- JS injects cards here --></div>
+        </div>
+
+      </section>
+
+      <!-- Bottom Console Row -->
+      <section class="console-row">
+
+        <!-- Strategy Console (left 65%) -->
+        <div id="strategy-console" class="console-panel strategy-panel">
+          <!-- Loading overlay -->
+          <div id="thinking-loading" class="loading-overlay" style="display:none">
+            <div class="spinner-wrap">
+              <div class="neon-spinner"></div>
+              <div class="spinner-label">CONNECTING TO AZURE OPENAI...</div>
+            </div>
+          </div>
+
+          <div class="panel-head">
+            <div class="pulse-dot"></div>
+            <h2>LIVE STRATEGY</h2>
+            <span id="active-model-tag" class="active-tag">WAITING</span>
+          </div>
+          <div class="panel-body">
+            <div id="thinking-cards" class="thinking-cards-row">
+              <!-- Shows active player's secret cards as mini-badges -->
+            </div>
+            <div id="thinking-text" class="thinking-terminal">
+              Click <strong>Autoplay</strong> or <strong>Step</strong> to begin the game.
+            </div>
+          </div>
+        </div>
+
+        <!-- Event Feed (right 35%) -->
+        <div class="console-panel feed-panel">
+          <div class="panel-head">
+            <h2>EVENT FEED</h2>
+            <button id="btn-clear-log" class="btn-clear">Clear</button>
+          </div>
+          <div id="game-event-log" class="feed-body">
+            <!-- Event logs injected here -->
+          </div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- Settings Drawer (unchanged) -->
+  <div id="settings-drawer" class="settings-drawer">
+    <div class="drawer-header">
+      <h2>Azure OpenAI Settings</h2>
+      <button id="btn-close-settings" class="btn-close">&times;</button>
+    </div>
+    <div class="drawer-body">
+      <p class="settings-intro">Configure Azure OpenAI. If blank/failing, turns use offline heuristic logic.</p>
+      <div class="input-group">
+        <label for="cfg-endpoint">Endpoint URI</label>
+        <input type="text" id="cfg-endpoint" placeholder="https://your-resource.cognitiveservices.azure.com">
+      </div>
+      <div class="input-group">
+        <label for="cfg-key">API Key</label>
+        <input type="password" id="cfg-key" placeholder="Enter API Key">
+      </div>
+      <div class="input-group">
+        <label for="cfg-deployment">Deployment Name</label>
+        <input type="text" id="cfg-deployment" placeholder="gpt-5.2">
+      </div>
+      <div class="input-group">
+        <label for="cfg-version">API Version</label>
+        <input type="text" id="cfg-version" placeholder="2024-02-15-preview">
+      </div>
+      <div class="drawer-actions">
+        <button id="btn-save-settings" class="btn btn-primary">Save</button>
+        <button id="btn-reset-settings" class="btn btn-secondary">Defaults</button>
+      </div>
+      <div id="settings-status" class="settings-status"></div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="game.js"></script>
+  <script src="ai.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
